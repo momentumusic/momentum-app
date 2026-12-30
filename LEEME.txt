@@ -1,18 +1,11 @@
-MOMENTUM — versión beta web para iPhone
+MOMENTUM — actualización Descubrir España
 
-Esta es una versión funcional de prueba basada en los archivos SwiftUI facilitados.
-Incluye Hoy, Agenda, Descubrir, Presupuesto y Mi música. Los eventos, artistas,
-presupuesto, checklist y recuerdos se guardan localmente en el navegador de este dispositivo.
+1. En GitHub abre el repositorio de MOMENTUM.
+2. Sustituye el index.html de la raíz por este index.html.
+3. Pulsa Commit changes.
+4. Espera a que GitHub Pages publique los cambios y recarga la web.
 
-Cómo probarla:
-1. Descarga MOMENTUM_iPhone_Beta.zip y descomprímelo en Archivos.
-2. Abre index.html para previsualizar la app.
-3. Para que funcione como una app instalable con icono desde Safari, el contenido
-   debe publicarse primero en un alojamiento HTTPS; después se puede añadir a Inicio.
-   El ZIP por sí solo no la publica ni la instala en la pantalla de inicio.
+Descubrir consulta el endpoint público de StungEvents (sin clave) para eventos de España y permite buscar por texto, filtrar conciertos/festivales y guardar eventos en la agenda.
 
-Limitaciones:
-- No busca conciertos reales ni vende entradas.
-- Premium es una pantalla informativa; no procesa pagos.
-- No sincroniza datos entre dispositivos.
-- No es todavía una app nativa iOS ni está enviada a Apple.
+Limitaciones: cobertura y actualización dependen de StungEvents; no garantiza todos los conciertos/festivales de España. Algunos eventos pueden no tener enlace de entradas o fecha. Si el servicio está caído o bloquea la consulta, la app mostrará un aviso. Esta integración no ha sido probada desde tu repositorio publicado; comprueba el funcionamiento tras subirla.
+Fuente: https://docs.stungevents.com/webroot/index.php/_environment

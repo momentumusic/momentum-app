@@ -1,11 +1,13 @@
-MOMENTUM — actualización Descubrir España
+MOMENTUM - actualización del buscador Descubrir
 
-1. En GitHub abre el repositorio de MOMENTUM.
-2. Sustituye el index.html de la raíz por este index.html.
-3. Pulsa Commit changes.
-4. Espera a que GitHub Pages publique los cambios y recarga la web.
+1. En GitHub abre momentumusic/momentum-app.
+2. Pulsa Add file > Upload files.
+3. Sube este index.html y confirma Commit changes.
+4. Abre https://momentumusic.github.io/momentum-app/ y recarga Safari.
 
-Descubrir consulta el endpoint público de StungEvents (sin clave) para eventos de España y permite buscar por texto, filtrar conciertos/festivales y guardar eventos en la agenda.
+El buscador consulta la API pública de StungEvents:
+- búsqueda de texto: /search?q=
+- listado por país: /events?country=ES
+- alternativa por ciudad: /events?city=&country=ES
 
-Limitaciones: cobertura y actualización dependen de StungEvents; no garantiza todos los conciertos/festivales de España. Algunos eventos pueden no tener enlace de entradas o fecha. Si el servicio está caído o bloquea la consulta, la app mostrará un aviso. Esta integración no ha sido probada desde tu repositorio publicado; comprueba el funcionamiento tras subirla.
-Fuente: https://docs.stungevents.com/webroot/index.php/_environment
+La API puede tener cobertura limitada en España. La conexión depende de que el servicio esté disponible y permita solicitudes desde el navegador.

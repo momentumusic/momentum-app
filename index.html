@@ -56,6 +56,42 @@ function setMood(b){document.querySelectorAll('#moods button').forEach(x=>x.clas
 const challenges=['Descubre un artista nuevo hoy.','Escucha el setlist de un festival que te encantaría visitar.','Busca un concierto al que quieras ir.','Recupera tu recuerdo favorito de un directo.'];function newChallenge(){$('challenge').textContent=challenges[Math.floor(Math.random()*challenges.length)]}
 function eventHTML(e,i){let d=new Date(e.date+'T12:00:00');return `<div class="card event"><div class="datebox"><b>${d.getDate()}</b><span>${d.toLocaleDateString('es-ES',{month:'short'}).toUpperCase()}</span></div><div style="flex:1;min-width:0"><h3>${esc(e.name)}</h3><p>${esc(e.kind)} · ${esc(e.place||'Lugar por confirmar')}</p>${e.notes?`<p>${esc(e.notes)}</p>`:''}</div><button class="ghost" onclick="removeEvent(${i})">✕</button></div>`}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let discoverType='all',discoverCache=[];
+function normaliseApiEvent(e){
+ const rawDate=e.start_utc||e.start_date||e.date||e.datetime||'';
+ const date=rawDate?String(rawDate).slice(0,10):'';
+ const category=String(e.category||e.type||'').toLowerCase();
+ return {name:e.title||e.name||'Evento',date,place:[e.venue_name||e.venue||'',e.city||''].filter(Boolean).join(' · '),kind:(category.includes('festival')?'Festival':'Concierto'),url:e.ticket_url||e.url||'',slug:e.slug||''};
+}
+function setDiscoverType(t){discoverType=t;['filterAll','filterConcerts','filterFestivals'].forEach((id,i)=>$(id).style.outline=([ 'all','concerts','festivals'][i]===t?'2px solid var(--pink)':'none'));renderDiscover(discoverCache)}
+function clearDiscover(){$('discoverQuery').value='';discoverCache=[];$('discoverResults').innerHTML='';$('discoverStatus').textContent='Búsqueda limpiada. Pulsa «Buscar eventos» para consultar próximos eventos.'}
+async function loadDiscover(){
+ const q=$('discoverQuery').value.trim();const btn=$('discoverSearch');btn.disabled=true;btn.textContent='Buscando…';$('discoverStatus').textContent='Consultando eventos…';$('discoverResults').innerHTML='';
+ try{
+  let url=q?`https://api.stungevents.com/search?q=${encodeURIComponent(q)}`:'https://api.stungevents.com/events?country=ES&limit=50';
+  let response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error(`La fuente respondió con error HTTP ${response.status}`);
+  let data=await response.json();
+  let list=Array.isArray(data.events)?data.events:(Array.isArray(data.results)?data.results:[]);
+  if(q && list.length===0){
+    const cityUrl=`https://api.stungevents.com/events?city=${encodeURIComponent(q)}&country=ES&limit=50`;
+    const cityResponse=await fetch(cityUrl,{headers:{'Accept':'application/json'}});
+    if(cityResponse.ok){const cityData=await cityResponse.json();list=Array.isArray(cityData.events)?cityData.events:[];}
+  }
+  discoverCache=list.map(normaliseApiEvent).filter(e=>e.name&&e.date);
+  renderDiscover(discoverCache);
+ }catch(err){
+  $('discoverStatus').textContent='No se ha podido conectar con la fuente de eventos. Comprueba tu conexión e inténtalo de nuevo.';
+  $('discoverResults').innerHTML=`<div class="empty"><b>Error al cargar eventos</b>${esc(err.message||'Error de conexión')}</div>`;
+ }finally{btn.disabled=false;btn.textContent='Buscar eventos'}
+}
+function renderDiscover(list){
+ const filtered=list.filter(e=>discoverType==='all'||(discoverType==='festivals'?e.kind==='Festival':e.kind!=='Festival'));
+ if(!filtered.length){$('discoverStatus').textContent=list.length?'No hay resultados para este filtro.':'No se han encontrado eventos. Prueba con otro artista o ciudad.';$('discoverResults').innerHTML='<div class="empty"><b>Sin resultados</b>Prueba con otro nombre o vuelve a intentarlo más tarde.</div>';return}
+ $('discoverStatus').textContent=`${filtered.length} evento(s) encontrado(s).`;
+ $('discoverResults').innerHTML=filtered.map((e,i)=>{const d=new Date(e.date+'T12:00:00');const valid=!isNaN(d.getTime());return `<div class="card"><div class="event"><div class="datebox"><b>${valid?d.getDate():'—'}</b><span>${valid?d.toLocaleDateString('es-ES',{month:'short'}).toUpperCase():''}</span></div><div style="flex:1;min-width:0"><h3>${esc(e.name)}</h3><p>${esc(e.kind)} · ${esc(e.place||'Lugar por confirmar')}</p></div></div><div class="row" style="margin-top:12px"><button class="secondary" onclick="saveDiscovered(${i})">＋ Mi agenda</button>${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener" style="color:var(--pink);align-self:center;font-size:13px">Entradas ↗</a>`:''}</div></div>`}).join('');
+}
+function saveDiscovered(i){const e=(discoverType==='all'?discoverCache:discoverCache.filter(x=>discoverType==='festivals'?x.kind==='Festival':x.kind!=='Festival'))[i];if(!e)return;events.push({name:e.name,place:e.place,date:e.date,kind:e.kind,notes:e.url?'Entradas: '+e.url:''});write('events',events);render();alert('Evento guardado en tu agenda.')}
 function render(){events.sort((a,b)=>a.date.localeCompare(b.date));$('eventList').innerHTML=events.length?events.map(eventHTML).join(''):'<div class="empty"><b>Aún no hay eventos</b>Añade tu próximo concierto o festival.</div>';$('homeEvents').innerHTML=events.length?events.slice(0,3).map((e,i)=>eventHTML(e,i)).join(''):'<div class="empty"><b>Tu agenda está esperando</b>Añade tu próximo directo.</div>';$('artists').innerHTML=artists.length?artists.map((a,i)=>`<div class="row between" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>♡ ${esc(a)}</span><button class="ghost" onclick="removeArtist(${i})">Quitar</button></div>`).join(''):'<p>Añade tus artistas favoritos.</p>';$('memories').innerHTML=memories.map((m,i)=>`<div class="card" style="margin:8px 0"><p style="color:white">${esc(m)}</p><button class="ghost" onclick="removeMemory(${i})">Eliminar</button></div>`).join('');$('tasks').innerHTML=taskNames.map((t,i)=>`<label class="task"><input type="checkbox" ${tasks[i]?'checked':''} onchange="toggleTask(${i},this.checked)"><span>${t}</span></label>`).join('');$('budgetInput').value=budget;$('spentInput').value=spent;updateBudget()}
 function updateBudget(){let r=budget-spent,p=budget?Math.min(100,spent/budget*100):0;$('remaining').textContent=r.toLocaleString('es-ES',{style:'currency',currency:'EUR'});$('bar').style.width=p+'%';$('budgetCaption').textContent=r>=0?'¡Aún tienes presupuesto para más música!':'Te has pasado del presupuesto.';$('budgetStat').textContent=budget+' €';$('spentStat').textContent=spent+' €'}
 $('eventForm').addEventListener('submit',e=>{e.preventDefault();events.push({name:$('evName').value.trim(),place:$('evPlace').value.trim(),date:$('evDate').value,kind:$('evKind').value,notes:$('evNotes').value.trim()});write('events',events);e.target.reset();render();alert('¡Evento guardado en tu agenda!')});

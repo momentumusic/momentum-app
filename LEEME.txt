@@ -1,13 +1,3 @@
-MOMENTUM - actualización del buscador Descubrir
+MOMENTUM - versión temporal sin el apartado Descubrir.
 
-1. En GitHub abre momentumusic/momentum-app.
-2. Pulsa Add file > Upload files.
-3. Sube este index.html y confirma Commit changes.
-4. Abre https://momentumusic.github.io/momentum-app/ y recarga Safari.
-
-El buscador consulta la API pública de StungEvents:
-- búsqueda de texto: /search?q=
-- listado por país: /events?country=ES
-- alternativa por ciudad: /events?city=&country=ES
-
-La API puede tener cobertura limitada en España. La conexión depende de que el servicio esté disponible y permita solicitudes desde el navegador.
+Para instalar: sube este index.html a tu repositorio momentumusic/momentum-app con Add file > Upload files y confirma Commit changes. Más adelante se podrá volver a añadir Descubrir cuando esté lista la conexión de eventos.
